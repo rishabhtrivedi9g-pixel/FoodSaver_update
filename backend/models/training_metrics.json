@@ -1,0 +1,34 @@
+{
+    "dataset": "ml_dataset.csv",
+    "training_records": 1080,
+    "testing_records": 270,
+    "features": [
+        "food_name",
+        "meal_type",
+        "weekday",
+        "expected_attendance",
+        "prepared_quantity"
+    ],
+    "target": "actual_leftover",
+    "selected_model": "LinearRegression",
+    "dummy_metrics": {
+        "model": "DummyRegressor",
+        "MAE": 1.4813,
+        "RMSE": 2.0458,
+        "WAPE_percent": 52.07
+    },
+    "linear_metrics": {
+        "model": "LinearRegression",
+        "MAE": 1.1302,
+        "RMSE": 1.4744,
+        "WAPE_percent": 39.73
+    },
+    "training_date_range": [
+        "2026-09-07",
+        "2026-11-17"
+    ],
+    "testing_date_range": [
+        "2026-11-18",
+        "2026-12-05"
+    ]
+}

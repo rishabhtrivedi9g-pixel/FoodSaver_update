@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+sqlalchemy
+pymysql
+cryptography
+python-dotenv
+pandas
+numpy
+scikit-learn==1.10.0
+joblib
+PyJWT
+pwdlib[argon2]
+tzdata

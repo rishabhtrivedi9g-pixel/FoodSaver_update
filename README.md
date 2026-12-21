@@ -1,227 +1,153 @@
 # 🍱 FoodSaver
-### AI-Powered Food Surplus Prediction & Redistribution System
 
-FoodSaver is an AI-powered food management system designed to reduce food waste in hostel messes by predicting leftover food quantities and facilitating the redistribution of safe surplus food to recipient organizations.
+**Hostel food waste prediction and redistribution system**
 
-The project combines Machine Learning, REST APIs, database management, and a web dashboard to create a smarter and more sustainable food management workflow.
+FoodSaver estimates how much food a hostel mess is likely to have left over, records what is actually left, and helps staff pass safe surplus to approved NGOs.
 
----
+> Predictions are estimates. They never create surplus listings, and they never decide whether food is safe.
 
-## 🎯 Problem Statement
+## Features
 
-Hostel messes often prepare food based on estimated attendance, resulting in excess food and unnecessary wastage.
+**Mess staff**
+- Manage food items and meal sessions (breakfast, lunch, dinner)
+- Record prepared quantity, actual attendance and actual leftover
+- Generate ML leftover predictions
+- Create surplus listings with preparation and expiry times
+- Verify food safety, or withdraw a listing
+- Approve NGO accounts and requests, and record collections
 
-FoodSaver aims to address this problem by:
-- Predicting leftover food quantities using Machine Learning.
-- Helping mess administrators monitor food preparation and consumption.
-- Managing surplus food through a structured verification process.
-- Facilitating food redistribution to recipient organizations.
+**NGOs**
+- Register and sign in (staff approval required)
+- Browse verified, unexpired food
+- Request quantities, cancel requests and view history
 
----
+## Workflow
 
-## ✨ Key Features
+```
+Prediction (planning only)
+Actual leftover → Surplus listing → Safety check → NGO request → Staff approval → Collected
+```
 
-- **Food Management:** Manage food items and their quantities.
-- **Meal Management:** Create meal sessions and record attendance.
-- **Data Analysis:** Generate datasets and perform exploratory data analysis.
-- **ML Predictions:** Predict leftover food quantities using a trained regression model.
-- **Prediction History:** Store and retrieve model predictions.
-- **Surplus Management:** Create and manage surplus food listings.
-- **Safety Verification:** Require human verification before redistribution.
-- **Recipient Management:** Maintain recipient organization records.
-- **Redistribution Tracking:** Track distributed quantities and remaining surplus.
+Request states: `pending → approved → collected`, with `rejected` and `cancelled` as other outcomes.
 
----
+## Tech stack
 
-## ⚙️ Technology Stack
-
-| Component | Technologies |
+| Layer | Tools |
 |---|---|
-| Backend | Python, FastAPI |
-| Database | MySQL |
-| ORM | SQLAlchemy |
-| Machine Learning | Scikit-learn |
-| Data Processing | Pandas, NumPy |
+| Backend | Python, FastAPI, SQLAlchemy |
+| Database | SQLite (local) or MySQL |
+| Authentication | JWT, Argon2 password hashing |
+| Machine learning | scikit-learn, pandas, NumPy |
 | Frontend | React, Vite |
-| API Testing | Swagger UI |
 
----
+## Project structure
 
-## 🔄 Project Workflow
-
-1. **Data Collection:** Store hostel food items, meal sessions, attendance, and prepared quantities.
-2. **Data Preparation:** Generate and prepare historical meal datasets.
-3. **Exploratory Data Analysis:** Analyze food consumption and leftover patterns.
-4. **Model Training:** Train a regression model to predict leftover quantities.
-5. **Prediction:** Generate leftover predictions through the FastAPI backend.
-6. **Surplus Creation:** Record actual leftover quantities as surplus listings.
-7. **Safety Verification:** Verify food before making it available for redistribution.
-8. **Redistribution:** Allocate available surplus to registered recipient organizations.
-9. **Dashboard:** Monitor meals, predictions, surplus, and recipients through the frontend.
-
----
-
-## 🧠 Machine Learning
-
-FoodSaver currently uses a regression-based Machine Learning approach to predict leftover food quantities.
-
-**Input features include:**
-- Food item
-- Meal type
-- Day of the week
-- Expected attendance
-- Prepared food quantity
-
-**Target variable:**
-- Actual leftover quantity (kg)
-
-The trained model is integrated with FastAPI to generate predictions through REST API endpoints.
-
-**Note:** The current model is trained using synthetic data. Its performance has not yet been validated using real hostel data.
-
----
-
-## 🏗️ Project Structure
-
-```text
+```
 FoodSaver/
-│
 ├── backend/
-│   ├── app/
-│   │   ├── api/
-│   │   ├── db/
-│   │   ├── schemas/
-│   │   └── main.py
-│   │
-│   ├── ml/
-│   │   ├── prepare_dataset.py
-│   │   ├── eda.py
-│   │   └── train.py
-│   │
-│   ├── data/
-│   ├── models/
-│   └── requirements.txt
-│
-├── src/
-│   ├── App.jsx
-│   ├── App.css
-│   └── main.jsx
-│
-└── README.md
+│   ├── app/          # API, models, schemas, authentication
+│   ├── data/         # Synthetic data and plots
+│   ├── ml/           # Dataset preparation, analysis, training
+│   ├── models/       # Trained model and metrics
+│   ├── scripts/      # Database upgrade, staff account, seeding
+│   └── tests/
+└── frontend/
+    └── src/          # React app (staff and NGO portals)
 ```
 
----
+## Getting started
 
-## 🚀 Running Locally
+You need Python 3.11 or newer, and Node.js 20.19+ or 22.12+.
 
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/YOUR_USERNAME/FoodSaver.git
-cd FoodSaver
-```
-
-### 2. Backend Setup
-
-```bash
-cd backend
-
-python -m venv .venv
-```
-
-Activate the environment on Windows:
+### Backend (Windows PowerShell)
 
 ```powershell
-.venv\Scripts\Activate.ps1
+cd backend
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+copy .env.example .env
 ```
 
-Install dependencies:
+On macOS or Linux, use `python3 -m venv .venv`, `source .venv/bin/activate` and `cp`.
 
-```bash
-pip install -r requirements.txt
+Edit `.env`:
+
+```
+DATABASE_URL=sqlite:///./foodsaver.db
+JWT_SECRET=replace-with-a-random-string-of-32-or-more-characters
+ALLOWED_ORIGINS=http://localhost:5173
 ```
 
-Configure your MySQL database credentials in a local `.env` file.
+For MySQL, create the database first and use `mysql+pymysql://USER:PASSWORD@localhost:3306/foodsaver`.
 
-Start the backend:
+Then run:
 
-```bash
-uvicorn app.main:app --reload
+```powershell
+python scripts/migrate.py
+python scripts/create_staff.py
+python -m uvicorn app.main:app --reload
 ```
 
-Backend API:
+API documentation: http://127.0.0.1:8000/docs
 
-`http://127.0.0.1:8000`
+### Frontend (second terminal)
 
-Swagger documentation:
-
-`http://127.0.0.1:8000/docs`
-
-### 3. Frontend Setup
-
-After placing the React source files inside a Vite frontend project:
-
-```bash
+```powershell
 cd frontend
 npm install
 npm run dev
 ```
 
-Frontend:
+Open http://localhost:5173. To use a different backend address, set `VITE_API_URL` (including `/api/v1`).
 
-`http://localhost:5173`
+## Main API routes
 
----
+All routes below start with `/api/v1`.
 
-## 🛣️ Development Roadmap
+| Route | Access | Purpose |
+|---|---|---|
+| `/auth/register-ngo`, `/auth/login` | Public | Register and sign in |
+| `/foods`, `/meals` | Staff | Food and meal records |
+| `/predictions/meal/{id}/generate` | Staff | Create predictions |
+| `/surplus` | Staff | Listings, verification, cancellation |
+| `/recipients` | Staff | NGO accounts and approval |
+| `/requests` | Staff | Approve, reject and record collection |
+| `/ngo/listings`, `/ngo/requests` | NGO | Browse and request food |
 
-- [x] FastAPI backend development
-- [x] MySQL database integration
-- [x] Food and meal management
-- [x] Synthetic dataset generation
-- [x] Exploratory Data Analysis
-- [x] Baseline ML model training
-- [x] ML prediction API integration
-- [x] Surplus management implementation
-- [x] Recipient and redistribution implementation
-- [x] Initial React dashboard
-- [ ] Analytics dashboard
-- [ ] Authentication and role-based access
-- [ ] Comprehensive testing
-- [ ] Docker integration
-- [ ] Deployment
-- [ ] Real-world hostel data integration and model evaluation
+## Machine learning
 
----
+A linear regression model predicts leftover quantity in kg from food name, meal type, weekday, expected attendance and prepared quantity.
 
-## 🌱 Future Vision
+| Model (synthetic test data) | MAE (kg) | WAPE |
+|---|---|---|
+| Mean baseline | 1.48 | 52.07% |
+| Linear regression | 1.13 | 39.73% |
 
-FoodSaver aims to evolve into a practical food waste management platform that helps educational institutions make data-driven food preparation decisions and build connections with organizations that can redistribute surplus food.
+The model is trained only on **synthetic data** and has not been validated on real hostel records. Foods it was not trained on are flagged with a warning.
 
----
+To retrain from the included dataset, run `python ml/train.py` inside `backend/`, then restart the server.
 
-## ⚠️ Disclaimer
+## Tests
 
-FoodSaver is currently an experimental prototype. Machine Learning predictions are estimates, not guarantees of actual leftover quantities or food safety. Human verification is required before food redistribution.
+```bash
+cd backend
+pip install pytest httpx
+python -m pytest tests
+```
 
----
+## Deployment (Railway)
 
-**Built with Python, Machine Learning, FastAPI, MySQL and React.**
+Set the service root to `backend`, and add `DATABASE_URL`, `JWT_SECRET` and `ALLOWED_ORIGINS`. The included `Procfile` upgrades the database and starts the server. Deploy the frontend separately with `VITE_API_URL` set at build time. This setup has not yet been tested on Railway.
 
----
+## Limitations and future work
 
-## Upgrading to 1.1 (login, expiry, NGO requests)
+- One hostel mess only
+- Quantities are in kg
+- No pagination or analytics dashboard yet
+- No formal database migration tool (Alembic)
+- Real data collection and model evaluation are pending
 
-Back up your database first. Then, inside `backend/`:
+## Food safety
 
-1. `pip install -r requirements.txt`
-2. Add `JWT_SECRET` (32+ random characters) to `.env`. See `.env.example`.
-3. `python scripts/migrate.py`
-4. `python scripts/create_staff.py`
-5. `uvicorn app.main:app --reload`
-
-Tests: `pip install pytest httpx` then `python -m pytest tests`.
-
-Listings created before this upgrade have no expiry and are treated as expired.
-
-Railway: set the service root to `backend`, and set `DATABASE_URL`, `JWT_SECRET` and `ALLOWED_ORIGINS`.
+A trained person must check all food before redistribution. This software records that decision; it does not certify that food is safe.

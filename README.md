@@ -1,10 +1,22 @@
 # 🍱 FoodSaver
 
+**Live demo:** https://food-saver-update.vercel.app · **API docs:** https://food-saver-xatn.onrender.com/docs
+
+The backend runs on a free plan, so the first request can take about a minute.
+
 **Hostel food waste prediction and redistribution system**
 
 FoodSaver estimates how much food a hostel mess is likely to have left over, records what is actually left, and helps staff pass safe surplus to approved NGOs.
 
 > Predictions are estimates. They never create surplus listings, and they never decide whether food is safe.
+
+## Demo login (staff)
+
+| Email | Password |
+|---|---|
+| `rishabh@staff.com` | `12345678` |
+
+This is a public demo account. Do not enter real data.
 
 ## Features
 
@@ -35,7 +47,7 @@ Request states: `pending → approved → collected`, with `rejected` and `cance
 | Layer | Tools |
 |---|---|
 | Backend | Python, FastAPI, SQLAlchemy |
-| Database | SQLite (local) or MySQL |
+| Database | SQLite (local), PostgreSQL (deployed) or MySQL |
 | Authentication | JWT, Argon2 password hashing |
 | Machine learning | scikit-learn, pandas, NumPy |
 | Frontend | React, Vite |
@@ -43,7 +55,7 @@ Request states: `pending → approved → collected`, with `rejected` and `cance
 ## Project structure
 
 ```
-FoodSaver/
+FoodSaver_update/
 ├── backend/
 │   ├── app/          # API, models, schemas, authentication
 │   ├── data/         # Synthetic data and plots
@@ -66,12 +78,12 @@ cd backend
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-copy .env.example .env
+New-Item .env
 ```
 
-On macOS or Linux, use `python3 -m venv .venv`, `source .venv/bin/activate` and `cp`.
+On macOS or Linux, use `python3 -m venv .venv`, `source .venv/bin/activate` and `touch .env`.
 
-Edit `.env`:
+Add this to `.env`:
 
 ```
 DATABASE_URL=sqlite:///./foodsaver.db
@@ -136,9 +148,25 @@ pip install pytest httpx
 python -m pytest tests
 ```
 
-## Deployment (Railway)
+## Deployment
 
-Set the service root to `backend`, and add `DATABASE_URL`, `JWT_SECRET` and `ALLOWED_ORIGINS`. The included `Procfile` upgrades the database and starts the server. Deploy the frontend separately with `VITE_API_URL` set at build time. This setup has not yet been tested on Railway.
+**Database (Neon):** create a project and copy the PostgreSQL connection string.
+
+**Backend (Render web service):**
+
+| Setting | Value |
+|---|---|
+| Root Directory | `backend` |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `python scripts/migrate.py && uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
+
+Environment variables: `DATABASE_URL`, `JWT_SECRET`, `ALLOWED_ORIGINS` (the frontend URL, no trailing slash) and `PYTHON_VERSION=3.12.7`.
+
+**Frontend (Vercel):** set Root Directory to `frontend` and `VITE_API_URL` to `https://YOUR-BACKEND/api/v1`.
+
+**Staff account:** run `python scripts/create_staff.py` from your computer with `DATABASE_URL` and `JWT_SECRET` set to the deployed values. The website's registration form creates NGO accounts only.
+
+Never commit `.env`, passwords or connection strings.
 
 ## Limitations and future work
 
